@@ -73,13 +73,13 @@ Check out the repository, navigate to the project folder, and use the following 
 &nbsp;
 
 ### SDK Info : 
-Min SDK : 24  | Target SDK : 36 | Gradle : 9.4.1 | Kotlin | Jetpack Compose | Kotlin Multiplatform Plugin: 0.9-253.32098-AS-126 | JVM : 21
+Min SDK : 24  | Target SDK : 37 | Gradle : 9.6.0 | Kotlin | Jetpack Compose | Kotlin Multiplatform Plugin: 261.26222.147-AS | JVM : 21
 &nbsp;
 
 
 &nbsp;
 ### Android Studio Version : 
-Android Studio Panda 4 | 2025.3.4 Patch 1
+Android Studio Quail 4 | 2026.1.4 Patch 1
 
 
 
