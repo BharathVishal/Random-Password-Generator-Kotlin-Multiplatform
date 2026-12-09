@@ -35,9 +35,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
@@ -79,7 +79,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -144,46 +143,49 @@ private val randomPasswords = mutableListOf<String>()
 fun App(
     darkTheme: Boolean, dynamicColor: Boolean
 ) {
-    settingsPrefs.initSharedPrefs()
-    randomPasswords.clear()
-    println("App Initialised with Settings Pref.")
+    remember {
+        settingsPrefs.initSharedPrefs()
+        randomPasswords.clear()
+        println("App Initialised with Settings Pref.")
 
-    val prefsIncludeCapLetters =
-        settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeCapLetters)
-    val prefsIncludeSmallLetters =
-        settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeSmallLetters)
-    val prefsIncludeNumbers =
-        settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeNumbers)
-    val prefsIncludeSymbols =
-        settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeSymbols)
-    val prefsPasswordLength =
-        settingsPrefs.getKeyValueFromPreferencesInt(Constants.prefsPasswordLength)
-    val prefsPasswordSavedOld =
-        settingsPrefs.getKeyValueFromPreferencesString(Constants.prefsPasswordSavedOld)
-    val prefsPasswordSavedOldStr =
-        settingsPrefs.getKeyValueFromPreferencesString(Constants.prefsPasswordSavedOldStr)
-    val prefsSavedTheme =
-        settingsPrefs.getKeyValueFromPreferencesString(Constants.SELECTED_THEME)
-    val prefsAnimationSettingSelected =
-        settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.ANIMATION_SETTING)
+        val prefsIncludeCapLetters =
+            settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeCapLetters)
+        val prefsIncludeSmallLetters =
+            settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeSmallLetters)
+        val prefsIncludeNumbers =
+            settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeNumbers)
+        val prefsIncludeSymbols =
+            settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.prefsIncludeSymbols)
+        val prefsPasswordLength =
+            settingsPrefs.getKeyValueFromPreferencesInt(Constants.prefsPasswordLength)
+        val prefsPasswordSavedOld =
+            settingsPrefs.getKeyValueFromPreferencesString(Constants.prefsPasswordSavedOld)
+        val prefsPasswordSavedOldStr =
+            settingsPrefs.getKeyValueFromPreferencesString(Constants.prefsPasswordSavedOldStr)
+        val prefsSavedTheme =
+            settingsPrefs.getKeyValueFromPreferencesString(Constants.SELECTED_THEME)
+        val prefsAnimationSettingSelected =
+            settingsPrefs.getKeyValueFromPreferencesBoolean(Constants.ANIMATION_SETTING)
 
-    mCheckedStateCapitalLetters.value = prefsIncludeCapLetters.toString().toBoolean()
-    mCheckedStateSmallLetters.value = prefsIncludeSmallLetters.toString().toBoolean()
-    mCheckedStateNumbers.value = prefsIncludeNumbers.toString().toBoolean()
-    mCheckedStateSymbol.value = prefsIncludeSymbols.toString().toBoolean()
-    if (prefsPasswordLength != null) {
-        passwordLengthVal.value = prefsPasswordLength
+        mCheckedStateCapitalLetters.value = prefsIncludeCapLetters.toString().toBoolean()
+        mCheckedStateSmallLetters.value = prefsIncludeSmallLetters.toString().toBoolean()
+        mCheckedStateNumbers.value = prefsIncludeNumbers.toString().toBoolean()
+        mCheckedStateSymbol.value = prefsIncludeSymbols.toString().toBoolean()
+        if (prefsPasswordLength != null) {
+            passwordLengthVal.value = prefsPasswordLength.coerceIn(Constants.MIN_LENGTH, Constants.MAX_LENGTH)
+        }
+        if (prefsPasswordSavedOld != null) {
+            passwordTextVal.value = prefsPasswordSavedOld
+        }
+        if (prefsPasswordSavedOldStr != null) {
+            mPasswordStrength.value = prefsPasswordSavedOldStr
+        }
+        if (prefsSavedTheme != null) {
+            curSelectedTheme = prefsSavedTheme
+        }
+        thumbAnimationSettingSelected.value = prefsAnimationSettingSelected.toString().toBoolean()
+        true
     }
-    if (prefsPasswordSavedOld != null) {
-        passwordTextVal.value = prefsPasswordSavedOld
-    }
-    if (prefsPasswordSavedOldStr != null) {
-        mPasswordStrength.value = prefsPasswordSavedOldStr
-    }
-    if (prefsSavedTheme != null) {
-        curSelectedTheme = prefsSavedTheme
-    }
-    thumbAnimationSettingSelected.value = prefsAnimationSettingSelected.toString().toBoolean()
 
     AppTheme(
         darkTheme = (if (isSystemInDarkTheme()) {
@@ -204,19 +206,19 @@ fun App(
 
 @Composable
 fun MainViewImplementation() {
-    var clipboardManager: ClipboardManager? = null
-    val curPlatforn = getPlatform().name
-    if (curPlatforn != Constants.PLATFORM_WEB) {
-        clipboardManager = LocalClipboardManager.current
-    }
+    val clipboardManager = LocalClipboardManager.current
 
-    Scaffold(topBar = { TopAppBarMain() }) {
+    Scaffold(topBar = { TopAppBarMain() }) { innerPadding ->
         Column(
-            modifier = Modifier.background(MaterialTheme.colorScheme.background).fillMaxWidth()
-                .fillMaxHeight()
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding)
+                .fillMaxSize()
         ) {
             Box(
-                modifier = Modifier.padding(5.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(5.dp)
                     .background(MaterialTheme.colorScheme.background),
             ) {
                 CardViewMain()
@@ -243,8 +245,10 @@ fun MainViewImplementation() {
                     }
 
                     if (copyToClipboard.value) {
-                        if (curPlatforn != Constants.PLATFORM_WEB) {
-                            clipboardManager!!.setText(AnnotatedString(passwordTextVal.value))
+                        try {
+                            clipboardManager.setText(AnnotatedString(passwordTextVal.value))
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
                         copyToClipboard.value = false
                     }//end of copy to clipboard
@@ -1041,7 +1045,7 @@ fun AlertDialogRandomPasswords() {
 @Composable
 fun LazyColumnListImplementation() {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(8.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp).padding(8.dp),
         state = rememberLazyListState(),
         contentPadding = PaddingValues(9.dp),
         reverseLayout = false,
