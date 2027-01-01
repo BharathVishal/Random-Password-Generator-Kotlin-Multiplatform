@@ -1,6 +1,5 @@
 package com.bharathvishal.biometricauthentication.theme
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 
 @Composable
@@ -9,9 +8,8 @@ actual fun AppTheme(
     dynamicColor: Boolean,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
+    ExpressiveAppTheme(
         colorScheme = if(darkTheme) DarkColorScheme else LightColorScheme,
-        typography = Typography,
         content = content
     )
 }

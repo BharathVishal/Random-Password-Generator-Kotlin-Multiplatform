@@ -16,6 +16,8 @@
  *
  **/
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.bharathvishal.randompasswordgenerator
 
 
@@ -48,20 +50,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Divider
-import androidx.compose.material.Scaffold
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Snackbar
@@ -70,6 +73,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -81,6 +85,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -138,13 +143,22 @@ private val settingsPrefs: SharedPrefsUtil = SharedPrefsUtil()
 private var curSelectedTheme = Constants.SELECTED_THEME_NIGHT
 private val randomPasswords = mutableListOf<String>()
 
-@Composable
 @Preview
+@Composable
+private fun AppPreview() {
+    App(darkTheme = false, dynamicColor = false)
+}
+
+@Composable
 fun App(
     darkTheme: Boolean, dynamicColor: Boolean
 ) {
+    val isPreview = LocalInspectionMode.current
     remember {
-        settingsPrefs.initSharedPrefs()
+        // Settings() needs an application context, which is not available in previews
+        if (!isPreview) {
+            settingsPrefs.initSharedPrefs()
+        }
         randomPasswords.clear()
         println("App Initialised with Settings Pref.")
 
@@ -262,7 +276,12 @@ fun MainViewImplementation() {
 @Composable
 fun TopAppBarMain() {
     TopAppBar(
-        title = { Text(Constants.APP_APPLICATION_NAME) },
+        title = {
+            Text(
+                text = Constants.APP_APPLICATION_NAME,
+                style = MaterialTheme.typography.titleLargeEmphasized
+            )
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             titleContentColor = MaterialTheme.colorScheme.onSurface,
             containerColor = MaterialTheme.colorScheme.surface
@@ -278,7 +297,7 @@ fun CardViewMain() {
             modifier = Modifier.padding(10.dp).fillMaxWidth().wrapContentHeight()
                 .verticalScroll(rememberScrollState()),
             colors = CardDefaults.cardColors(),
-            shape = RoundedCornerShape(16.dp)
+            shape = MaterialTheme.shapes.extraLarge
         ) {
             Column(
                 modifier = Modifier.padding(10.dp).fillMaxWidth().wrapContentHeight(),
@@ -288,20 +307,20 @@ fun CardViewMain() {
                 ImageLogo()
                 TextHeader()
                 RowComponentImageButtons()
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
                 RowComponentPasswordLabel(passwordTextVal.value)
                 RowComponentPasswordStrength()
                 RowComponentButtons()
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
                 RowComponentButtonSecond()
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
                 RowComponentInCardSlider(Constants.PASSWORD_LENGTH)
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
                 RowComponentInCardSwitch(
                     Constants.INCLUDE_CAPITAL_LETTERS,
                     mCheckedStateCapitalLetters.value
                 )
-                Divider(thickness = 0.5.dp)
+                HorizontalDivider(thickness = 0.5.dp)
                 RowComponentInCardSwitch(
                     Constants.INCLUDE_SMALL_LETTERS,
                     mCheckedStateSmallLetters.value
@@ -336,6 +355,7 @@ fun ImageButtonTheme(visibility: Boolean) {
 
     if (visibility) {
         IconButton(
+            shapes = IconButtonDefaults.shapes(),
             onClick = {
                 isDarkTheme.value = !thumbThemeSelected.value
                 thumbThemeSelected.value = !thumbThemeSelected.value
@@ -371,6 +391,7 @@ fun ImageButtonAnimationSetting() {
     }
 
     IconButton(
+        shapes = IconButtonDefaults.shapes(),
         onClick = {
             thumbAnimationSettingSelected.value = !thumbAnimationSettingSelected.value
 
@@ -401,6 +422,7 @@ fun ImageButtonAnimationSetting() {
 @Composable
 fun ImageButtonAbout() {
     IconButton(
+        shapes = IconButtonDefaults.shapes(),
         onClick = {
             shouldShowDialogAbout.value = true
         }
@@ -417,6 +439,7 @@ fun ImageButtonAbout() {
 @Composable
 fun ImageButtonHelp() {
     IconButton(
+        shapes = IconButtonDefaults.shapes(),
         onClick = {
             shouldShowDialogHelp.value = true
         }
@@ -437,7 +460,7 @@ fun TextHeader() {
         text = Constants.APP_TITLE_NAME,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(1.dp).fillMaxWidth(),
-        style = MaterialTheme.typography.headlineSmall
+        style = MaterialTheme.typography.headlineSmallEmphasized
     )
 }
 
@@ -506,6 +529,7 @@ fun AlertDialogAbout() {
             },
             confirmButton = {
                 Button(
+                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         shouldShowDialogAbout.value = false
                     }
@@ -554,6 +578,7 @@ fun AlertDialogHelp() {
             },
             confirmButton = {
                 Button(
+                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         shouldShowDialogHelp.value = false
                     }
@@ -590,6 +615,12 @@ fun RowComponentInCardSlider(strDesc: String) {
     var sliderPosition by remember { mutableFloatStateOf(5f) }
     val haptic = LocalHapticFeedback.current
     sliderPosition = passwordLengthVal.value.toFloat()
+    val sliderState = rememberSliderState(
+        value = sliderPosition,
+        steps = 30,
+        trackRange = 5f..45f
+    )
+    sliderState.value = sliderPosition
     val interactionSource = remember { MutableInteractionSource() }
 
     Column(
@@ -599,12 +630,12 @@ fun RowComponentInCardSlider(strDesc: String) {
             text = strDesc,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(5.dp).fillMaxWidth(),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.primary
         )
 
         Slider(
-            value = sliderPosition,
+            state = sliderState,
             onValueChange = {
                 try {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -616,7 +647,6 @@ fun RowComponentInCardSlider(strDesc: String) {
                 passwordLengthVal.value = it.toInt()
                 generateRandomPassword()
             },
-            steps = 30, valueRange = 5f..45f,
             thumb = {
                 SliderDefaults.Thumb(
                     interactionSource = interactionSource,
@@ -641,7 +671,7 @@ fun RowComponentInCardSwitch(strDesc: String, boolValue: Boolean) {
             text = strDesc,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(5.dp).fillMaxWidth(),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.primary
         )
 
@@ -693,6 +723,7 @@ fun RowComponentButtons() {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         OutlinedButton(
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1F),
             onClick = {
                 generateRandomPassword()
@@ -706,6 +737,7 @@ fun RowComponentButtons() {
         }
 
         OutlinedButton(
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1F),
             onClick = {
                 copyToClipboard.value = true
@@ -729,6 +761,7 @@ fun RowComponentButtonSecond() {
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         OutlinedButton(
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1F),
             onClick = {
                 generateHundredRandomPasswords()
@@ -754,7 +787,7 @@ fun RowComponentPasswordLabel(strPass: String) {
             text = strPass,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             fontSize = 30.sp,
             lineHeight = 35.sp
         )
@@ -784,7 +817,7 @@ fun RowComponentPasswordStrength() {
             text = anotatedStringPasswordStrength!!,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             fontSize = 19.sp,
             color = MaterialTheme.colorScheme.primary
         )
@@ -1028,6 +1061,7 @@ fun AlertDialogRandomPasswords() {
             },
             confirmButton = {
                 Button(
+                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         shouldShowDialogRandomPasswords.value = false
                     }

@@ -1,7 +1,10 @@
 package com.bharathvishal.biometricauthentication.theme
 
 
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -69,6 +72,22 @@ val DarkColorScheme = darkColorScheme(
 
 
 
+
+/** Material 3 Expressive theme shared by every platform's [AppTheme]. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun ExpressiveAppTheme(
+    colorScheme: ColorScheme,
+    content: @Composable () -> Unit
+) {
+    MaterialExpressiveTheme(
+        colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+        shapes = Shapes,
+        typography = Typography,
+        content = content
+    )
+}
 
 @Composable
 expect fun AppTheme(
