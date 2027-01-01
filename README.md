@@ -41,7 +41,7 @@ Check out the repository, navigate to the project folder, and use the following 
 - Handles orientation changes (Portrait and landscape).
 - Persists app settings on app restarts on all platforms.
 - Supports edge to edge functionality on Android 15.
-- Uses Jetpack Compose and Material design 3.0 dynamic theme based UI. 
+- Uses Jetpack Compose and Material 3 Expressive dynamic theme based UI. 
 
 
 &nbsp;
@@ -79,7 +79,7 @@ Min SDK : 24  | Target SDK : 37 | Gradle : 9.6.0 | Kotlin | Jetpack Compose | Ko
 
 &nbsp;
 ### Android Studio Version : 
-Android Studio Rabbit 3 | 2026.2.3
+Android Studio Rabbit 3 | 2026.2.3 Patch 1
 
 
 &nbsp;
@@ -96,7 +96,7 @@ Android is a trademark of Google LLC.
 &nbsp;
 
 
-© 2025 - 2026. Developed by Bharath Vishal G (https://github.com/BharathVishal).
+© 2025 - 2027. Developed by Bharath Vishal G (https://github.com/BharathVishal).
 
 Thank you. :slightly_smiling_face:
  
